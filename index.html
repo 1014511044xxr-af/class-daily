@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>初三3班 · 班主任工作台</title>
+<style>
+:root{
+--page-bg:#faf5ea;--surface-card:#fffdf7;--surface-nested:#f5eedd;--surface-hover:#f9f2e2;
+--text:#3d2e25;--text-2:#7a6b5f;--text-3:#a89a8a;
+--accent:#d96459;--accent-2:#c25044;--accent-muted:#fce8e4;--on-accent:#fff;
+--yellow:#e8b84b;--yellow-muted:#fbf0d8;--green:#7ba87b;--green-muted:#e8f0e4;
+--blue:#6b8db5;--blue-muted:#e4edf5;--purple:#9b7bb5;--purple-muted:#f0e8f5;
+--border:#e8ddc8;--border-strong:#d4c4a8;--border-input:#c9b896;
+--drawer-bg:#2d2018;--drawer-bg2:#3a2a1e;--drawer-text:#f5e8d0;--drawer-muted:#a89880;--drawer-hover:#3d2c20;--drawer-active:#d96459;
+--radius-s:6px;--radius-m:10px;--radius-l:14px;--radius-xl:20px;
+--shadow-card:0 1px 3px rgba(61,46,37,.06),0 2px 8px rgba(61,46,37,.04);
+--shadow-hover:0 2px 8px rgba(61,46,37,.1),0 4px 16px rgba(61,46,37,.06);
+--shadow-modal:0 4px 24px rgba(61,46,37,.2);
+--font-s:'Noto Sans SC','Microsoft YaHei',-apple-system,sans-serif;
+--font-srf:'Noto Serif SC',Georgia,serif;
+--tabbar-h:56px;--topbar-h:52px;
+--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+--greet-image:url('assets/greet-banner-mobile.jpg');
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-s);background:var(--page-bg);color:var(--text);font-size:14px;line-height:1.6;overflow:hidden;max-width:480px;margin:0 auto;position:relative}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.03;
+background-image:radial-gradient(circle at 20% 30%,var(--accent) 1px,transparent 1px),radial-gradient(circle at 70% 60%,var(--yellow) 1px,transparent 1px);background-size:50px 50px,70px 70px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:14px}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--text);-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)!important}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ===== APP SHELL ===== */
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative;z-index:1;max-width:480px;margin:0 auto}
+
+/* ===== TOPBAR ===== */
+.topbar{height:calc(var(--topbar-h) + var(--safe-top));padding-top:var(--safe-top);background:var(--surface-card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding-left:12px;padding-right:12px;flex-shrink:0;position:sticky;top:0;z-index:20}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.menu-btn{width:36px;height:36px;border-radius:var(--radius-s);display:flex;align-items:center;justify-content:center;background:var(--surface-nested);font-size:18px}
+.topbar-title{font-family:var(--font-srf);font-size:16px;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.reset-btn{width:32px;height:32px;border-radius:var(--radius-s);display:flex;align-items:center;justify-content:center;background:var(--surface-nested);font-size:14px;color:var(--text-2)}
+
+/* ===== DRAWER ===== */
+.drawer-overlay{position:fixed;inset:0;background:rgba(45,32,24,.5);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.drawer-overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:260px;max-width:75vw;background:var(--drawer-bg);color:var(--drawer-text);transform:translateX(-100%);transition:transform .3s ease;z-index:50;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-header{padding:calc(20px + var(--safe-top)) 20px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.cat-logo{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.drawer-title{font-family:var(--font-srf);font-size:15px;font-weight:700;white-space:nowrap}
+.drawer-title small{display:block;font-size:10px;font-weight:400;color:var(--drawer-muted);letter-spacing:1px}
+.drawer-nav{flex:1;overflow-y:auto;padding:10px 0;-webkit-overflow-scrolling:touch}
+.drawer-item{display:flex;align-items:center;gap:14px;padding:13px 20px;color:var(--drawer-muted);font-size:14px;transition:all .2s;white-space:nowrap}
+.drawer-item:active{background:var(--drawer-hover)}
+.drawer-item.active{background:var(--drawer-active);color:#fff}
+.drawer-item.active::before{content:'';position:absolute;left:0;width:3px;height:100%;background:var(--yellow)}
+.drawer-item{position:relative}
+.drawer-icon{font-size:18px;width:22px;text-align:center;flex-shrink:0}
+.drawer-footer{padding:12px 20px calc(12px + var(--safe-bottom));border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:var(--drawer-muted);text-align:center}
+
+/* ===== PAGES ===== */
+.pages{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 8px)}
+.page{display:none;animation:fadeIn .25s ease;padding:12px}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== TABBAR ===== */
+.tabbar{height:calc(var(--tabbar-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:var(--surface-card);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;position:sticky;bottom:0;z-index:20}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;font-size:10px;color:var(--text-3);transition:color .2s;min-width:52px}
+.tab-item.active{color:var(--accent)}
+.tab-icon{font-size:20px;line-height:1}
+
+/* ===== COMMON ===== */
+.card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-l);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:12px}
+.card-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-head h3{font-family:var(--font-srf);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.card-body{padding:12px 14px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:var(--radius-s);font-size:12px;font-weight:500;transition:all .15s;border:1px solid transparent}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-ghost{background:var(--surface-nested);color:var(--text-2);border-color:var(--border)}
+.btn-danger{background:var(--accent-muted);color:var(--accent)}
+.btn-sm{padding:4px 8px;font-size:11px}
+.section-label{font-family:var(--font-srf);font-size:13px;font-weight:700;color:var(--text);margin:16px 0 8px;display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:2px solid var(--border-strong)}
+.section-label .badge{font-size:10px;font-weight:400;color:var(--text-3);background:var(--surface-nested);padding:1px 6px;border-radius:8px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-s);padding:7px 10px;margin-bottom:10px}
+.search-box input{border:none;background:none;flex:1;font-size:13px}
+.search-box svg{color:var(--text-3);flex-shrink:0;width:16px;height:16px}
+
+/* ===== DASHBOARD ===== */
+.greet-banner{height:120px;border-radius:var(--radius-l);background:var(--greet-image) right center/cover no-repeat,var(--yellow-muted);position:relative;overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow-card)}
+.greet-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--surface-card) 0%,rgba(255,253,247,.6) 45%,transparent 75%)}
+.greet-content{position:relative;z-index:1;padding:16px 18px}
+.greet-cat{font-size:24px;margin-bottom:2px}
+.greet-hello{font-family:var(--font-srf);font-size:18px;font-weight:700;color:var(--text)}
+.greet-sub{font-size:12px;color:var(--text-2);margin-top:2px}
+.greet-stats{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.greet-stat{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-2)}
+.greet-stat strong{font-size:14px;color:var(--accent);font-family:var(--font-srf)}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dash-card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-l);padding:14px;transition:all .2s;position:relative;overflow:hidden}
+.dash-card:active{transform:scale(.97)}
+.dash-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--cc,var(--accent))}
+.dash-card-icon{width:38px;height:38px;border-radius:var(--radius-m);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:8px;background:var(--cb,var(--accent-muted))}
+.dash-card-title{font-family:var(--font-srf);font-size:13px;font-weight:700;margin-bottom:2px}
+.dash-card-desc{font-size:11px;color:var(--text-2);line-height:1.4}
+.dash-tag{font-size:9px;padding:1px 6px;border-radius:8px;background:var(--surface-nested);color:var(--text-2);display:inline-block;margin-top:4px;margin-right:4px}
+
+/* ===== SEATING ===== */
+.seating-toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.group-filter{display:flex;gap:4px;flex-wrap:wrap}
+.group-chip{padding:3px 8px;border-radius:12px;font-size:11px;border:1px solid var(--border);background:var(--surface-card);transition:all .15s}
+.group-chip.active{color:#fff;border-color:transparent}
+.group-chip[data-g="-1"].active{background:var(--text-2)}
+.group-chip[data-g="0"].active{background:var(--accent)}
+.group-chip[data-g="1"].active{background:var(--yellow)}
+.group-chip[data-g="2"].active{background:var(--green)}
+.group-chip[data-g="3"].active{background:var(--blue)}
+.seating-wrap{overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.seating-grid{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:fit-content;padding:4px}
+.seating-row{display:flex;gap:4px}
+.seating-row .col-gap{width:16px;flex-shrink:0}
+.seat{width:58px;height:58px;border-radius:var(--radius-m);border:2px solid var(--border);background:var(--surface-card);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .15s;position:relative;user-select:none;touch-action:manipulation}
+.seat:active{transform:scale(.95)}
+.seat.empty{background:var(--surface-nested);border-style:dashed;opacity:.5}
+.seat.empty .seat-name{color:var(--text-3);font-size:10px}
+.seat.searched{border-color:var(--accent);background:var(--accent-muted);animation:pulse 1s ease 2}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,100,89,.3)}50%{box-shadow:0 0 0 6px rgba(217,100,89,0)}}
+.seat.g0{border-top:3px solid var(--accent)}.seat.g1{border-top:3px solid var(--yellow)}
+.seat.g2{border-top:3px solid var(--green)}.seat.g3{border-top:3px solid var(--blue)}
+.seat.dragging{opacity:.4}
+.seat.drag-over{border-color:var(--accent);background:var(--accent-muted)}
+.seat.drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;transform:scale(1.1);box-shadow:0 4px 16px rgba(61,46,37,.3)}
+.seat.drag-ready{animation:dragReady .4s ease infinite}
+@keyframes dragReady{0%,100%{box-shadow:0 0 0 0 rgba(217,100,89,.2)}50%{box-shadow:0 0 0 4px rgba(217,100,89,.15)}}
+.seat.selected-seat{border-color:var(--accent)!important;background:var(--accent-muted)!important;box-shadow:0 0 0 3px rgba(217,100,89,.3);transform:scale(1.05);animation:seatPulse 1s ease infinite}
+@keyframes seatPulse{0%,100%{box-shadow:0 0 0 3px rgba(217,100,89,.3)}50%{box-shadow:0 0 0 6px rgba(217,100,89,.15)}}
+.swap-toggle-btn{padding:4px 10px;border-radius:12px;font-size:11px;border:1px solid var(--border);background:var(--surface-card);transition:all .15s;white-space:nowrap;flex-shrink:0;font-weight:600}
+.swap-toggle-btn.active{background:var(--accent);color:#fff;border-color:transparent}
+.seat-name{font-size:12px;font-weight:600;color:var(--text)}
+.seat-no{font-size:9px;color:var(--text-3)}
+.seat-gender{font-size:9px;margin-top:1px}
+.seat-gender.male{color:var(--blue)}.seat-gender.female{color:var(--accent)}
+.podium{width:80%;max-width:360px;text-align:center;padding:8px;background:var(--surface-nested);border:2px solid var(--border-strong);border-radius:var(--radius-m);font-family:var(--font-srf);font-weight:700;color:var(--text-2);margin-top:10px}
+
+/* ===== DUTY ===== */
+.duty-tabs{display:flex;gap:4px;background:var(--surface-nested);padding:3px;border-radius:var(--radius-s);margin-bottom:10px}
+.duty-tabs button{flex:1;padding:6px;border-radius:4px;font-size:12px;font-weight:500;transition:all .15s}
+.duty-tabs button.active{background:var(--accent);color:var(--on-accent)}
+.duty-group-card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-l);overflow:hidden;margin-bottom:10px}
+.duty-group-head{padding:10px 14px;font-family:var(--font-srf);font-weight:700;font-size:13px;color:#fff;display:flex;align-items:center;gap:6px}
+.duty-task-item{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.duty-task-item:last-child{border-bottom:none}
+.duty-task-name{font-size:12px;font-weight:600;color:var(--text);min-width:100px;flex-shrink:0;line-height:1.5}
+.duty-task-req{font-size:10px;color:var(--text-3);margin-top:2px}
+.duty-students{font-size:12px;color:var(--text-2);line-height:1.6}
+.duty-notes{background:var(--yellow-muted);border:1px solid var(--yellow);border-radius:var(--radius-m);padding:12px;font-size:11px;color:var(--text-2);line-height:1.8;margin-top:8px}
+.duty-notes strong{color:var(--accent)}
+
+/* ===== GRADES ===== */
+.grade-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-l);padding:12px;text-align:center}
+.stat-card .stat-icon{font-size:18px;margin-bottom:4px}
+.stat-card .stat-val{font-family:var(--font-srf);font-size:20px;font-weight:700;color:var(--accent)}
+.stat-card .stat-label{font-size:10px;color:var(--text-2);margin-top:2px}
+.chart-card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-l);padding:14px;margin-bottom:12px}
+.chart-card h4{font-family:var(--font-srf);font-size:13px;margin-bottom:12px}
+.bar-chart{display:flex;align-items:flex-end;gap:16px;height:140px;padding:0 4px;justify-content:center}
+.bar-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:36px;border-radius:5px 5px 0 0;min-height:3px;position:relative;transition:height .4s}
+.bar-val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:600;color:var(--text)}
+.bar-label{font-size:10px;color:var(--text-2)}
+.pie-chart{display:flex;align-items:center;gap:14px;justify-content:center}
+.pie{width:110px;height:110px;border-radius:50%}
+.pie-legend{display:flex;flex-direction:column;gap:4px}
+.pie-legend-item{display:flex;align-items:center;gap:6px;font-size:11px}
+.pie-legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.grade-table{width:100%;border-collapse:collapse;font-size:12px}
+.grade-table th{background:var(--surface-nested);padding:7px 4px;text-align:center;font-weight:600;font-size:10px;color:var(--text-2);border-bottom:2px solid var(--border-strong);position:sticky;top:0;z-index:1}
+.grade-table td{padding:6px 4px;border-bottom:1px solid var(--border);text-align:center}
+.grade-table tr:active{background:var(--surface-hover)}
+.rank{font-family:var(--font-srf);font-weight:700;color:var(--accent)}
+.rank-1{color:#d4a017;font-size:14px}.rank-2{color:#999;font-size:13px}.rank-3{color:#b87333;font-size:12px}
+.grade-input{width:44px;border:1px solid var(--border);border-radius:4px;padding:3px 4px;text-align:center;font-size:11px}
+.grade-sub-tabs{display:flex;gap:4px;background:var(--surface-nested);padding:3px;border-radius:var(--radius-s);margin-bottom:10px}
+.grade-sub-tabs button{flex:1;padding:6px;border-radius:4px;font-size:12px;font-weight:500}
+.grade-sub-tabs button.active{background:var(--accent);color:var(--on-accent)}
+
+/* ===== ROSTER ===== */
+.view-toggle{display:flex;gap:4px;background:var(--surface-nested);padding:3px;border-radius:var(--radius-s)}
+.view-toggle button{padding:4px 10px;border-radius:4px;font-size:11px}
+.view-toggle button.active{background:var(--surface-card);font-weight:600}
+.roster-table{width:100%;border-collapse:collapse;font-size:12px}
+.roster-table th{background:var(--surface-nested);padding:7px 6px;text-align:left;font-weight:600;font-size:10px;color:var(--text-2);border-bottom:2px solid var(--border-strong);white-space:nowrap}
+.roster-table td{padding:6px;border-bottom:1px solid var(--border)}
+.roster-table tr:active{background:var(--surface-hover)}
+.gender-tag{font-size:10px;padding:1px 5px;border-radius:6px}
+.gender-tag.male{background:var(--blue-muted);color:var(--blue)}
+.gender-tag.female{background:var(--accent-muted);color:var(--accent)}
+.roster-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roster-card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-m);padding:10px}
+.roster-card-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.roster-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.roster-card-name{font-weight:600;font-size:13px}
+.roster-card-no{font-size:10px;color:var(--text-3)}
+.roster-card-info{font-size:11px;color:var(--text-2);line-height:1.6}
+
+/* ===== COMMITTEE ===== */
+.committee-group{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-l);overflow:hidden;margin-bottom:10px}
+.committee-group-head{padding:10px 14px;font-family:var(--font-srf);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.committee-item{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--border)}
+.committee-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.committee-name{font-size:12px;font-weight:600}
+.committee-duty{font-size:10px;color:var(--text-2)}
+
+/* ===== CONTACTS ===== */
+.contact-card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-l);padding:12px;margin-bottom:8px}
+.contact-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.contact-student{font-family:var(--font-srf);font-weight:700;font-size:13px}
+.contact-parent{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border)}
+.contact-parent:first-of-type{border-top:none}
+.contact-parent-info{flex:1;min-width:0}
+.contact-parent-name{font-size:12px;font-weight:500}
+.contact-parent-meta{font-size:10px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contact-phone{font-size:12px;color:var(--accent);font-family:var(--font-srf);font-weight:600;flex-shrink:0}
+
+/* ===== TIMETABLE ===== */
+.tt-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.week-toggle{display:flex;gap:4px;background:var(--surface-nested);padding:3px;border-radius:var(--radius-s)}
+.week-toggle button{padding:5px 12px;border-radius:4px;font-size:11px;font-weight:500}
+.week-toggle button.active{background:var(--accent);color:var(--on-accent)}
+.tt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tt-grid{display:grid;grid-template-columns:50px repeat(5,1fr);gap:2px;min-width:480px}
+.tt-cell{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-s);padding:4px;min-height:42px;font-size:11px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.tt-cell.head{background:var(--drawer-bg);color:var(--drawer-text);font-family:var(--font-srf);font-weight:700;font-size:11px}
+.tt-cell.period{background:var(--surface-nested);font-weight:600;font-size:9px;color:var(--text-2)}
+.tt-subject{font-weight:600;font-size:10px;line-height:1.2}
+.tt-teacher{font-size:8px;color:var(--text-3);margin-top:1px}
+
+/* ===== MODAL (BOTTOM SHEET) ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(45,32,24,.5);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:100}
+.modal-overlay.show{display:flex;animation:fadeIn .2s}
+.modal{background:var(--surface-card);border-radius:var(--radius-xl) var(--radius-xl) 0 0;box-shadow:var(--shadow-modal);width:100%;max-width:480px;max-height:80vh;overflow-y:auto;animation:slideUp .3s ease;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:var(--safe-bottom)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--border-strong);border-radius:2px;margin:10px auto 4px}
+.modal-head{padding:8px 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface-card);z-index:1}
+.modal-head h3{font-family:var(--font-srf);font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.modal-close{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-3);background:var(--surface-nested)}
+.modal-body{padding:0 16px 16px}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--surface-card)}
+.form-group{margin-bottom:10px}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:3px}
+.form-input,.form-select,.form-textarea{width:100%;border:1px solid var(--border-input);border-radius:var(--radius-s);padding:8px 10px;background:var(--surface-card);font-size:13px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-textarea{resize:vertical;min-height:50px}
+.detail-list{display:flex;flex-direction:column;gap:8px}
+.detail-item{display:flex;gap:6px;padding:8px 10px;background:var(--surface-nested);border-radius:var(--radius-s);font-size:12px;align-items:center}
+.detail-item .label{font-size:11px;color:var(--text-2);min-width:60px;flex-shrink:0}
+.detail-item .val{font-size:12px;color:var(--text);font-weight:500;flex:1}
+
+/* ===== FAB ===== */
+.fab{position:fixed;right:16px;bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 16px);width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:var(--shadow-modal);z-index:30;transition:all .2s}
+.fab:active{transform:scale(.9)}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 60px);left:50%;transform:translateX(-50%) translateY(40px);background:var(--drawer-bg);color:var(--drawer-text);padding:8px 20px;border-radius:var(--radius-l);font-size:12px;box-shadow:var(--shadow-modal);z-index:200;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleDrawer()">☰</button>
+      <div class="topbar-title" id="pageTitle">工作台</div>
+    </div>
+    <div class="topbar-right">
+      <button class="reset-btn" onclick="resetData()" title="恢复默认">↻</button>
+    </div>
+  </header>
+  <div class="pages">
+    <section id="page-dashboard" class="page active"></section>
+    <section id="page-seating" class="page"></section>
+    <section id="page-duty" class="page"></section>
+    <section id="page-grades" class="page"></section>
+    <section id="page-roster" class="page"></section>
+    <section id="page-committee" class="page"></section>
+    <section id="page-contacts" class="page"></section>
+    <section id="page-timetable" class="page"></section>
+  </div>
+  <nav class="tabbar" id="tabbar"></nav>
+  <button class="fab" id="fab" onclick="fabAction()" style="display:none">+</button>
+</div>
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="cat-logo">🐱</div>
+    <div class="drawer-title">初三3班·编辑部<small>CLASSROOM DAILY</small></div>
+  </div>
+  <nav class="drawer-nav" id="drawerNav"></nav>
+  <div class="drawer-footer">数据存于本地浏览器<br>© 2025 班主任工作台</div>
+</aside>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal" onclick="event.stopPropagation()"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== DATA ===== */
+const STORAGE_KEY='class3_mobile_v2';
+
+/* Student base data (parent info from original, grades updated from new xlsx) */
+const STUDENTS_DATA=[{"id":1,"name":"曹芯瑶","gender":"女","classNo":"01","studentNo":"20240301","birth":"2012-01-03","total":559,"rank":45,"chinese":100,"math":113.5,"english":109,"science":149,"society":87.5,"p1Name":"胡寒悠","p1Relation":"母亲","p1Phone":"13858249411","p1Work":"宁波开发区医院","p2Name":"曹金良","p2Relation":"父亲","p2Phone":"13685870993","p2Work":"艾美荣誉（宁波）生物制药有限公司","addr":"浙江省宁波市北仑区新碶街道茉莉社区黄山豪庭,17幢2402室"},{"id":2,"name":"陈璟然","gender":"男","classNo":"02","studentNo":"20240302","birth":"2012-08-20","total":0,"rank":0,"chinese":0,"math":0,"english":0,"science":0,"society":0,"p1Name":"贺红艳","p1Relation":"母亲","p1Phone":"13819816677","p1Work":"宁波市北仑区人民医院","p2Name":"陈乾洲","p2Relation":"父亲","p2Phone":"13806677059","p2Work":"宁波市鄞州区咸祥镇中心卫生院","addr":"浙江省宁波市北仑区新碶街道凌霄社区世茂湾,6幢1707室"},{"id":3,"name":"陈蕾羽","gender":"女","classNo":"03","studentNo":"20240303","birth":"2012-05-29","total":465,"rank":350,"chinese":88.5,"math":107,"english":97.5,"science":115,"society":57,"p1Name":"顾媚祺","p1Relation":"母亲","p1Phone":"13484240372","p1Work":"新碶街道办事处","p2Name":"陈彦廷","p2Relation":"父亲","p2Phone":"13780052729","p2Work":"浙江东鹰装饰工程有限公司","addr":"浙江省宁波市北仑区新碶街道塘湾社区锦绣千丈,10幢1301室"},{"id":4,"name":"陈昕玥","gender":"女","classNo":"04","studentNo":"20240304","birth":"2012-08-25","total":457,"rank":372,"chinese":81,"math":91.5,"english":97.5,"science":124,"society":63,"p1Name":"蔡慧子","p1Relation":"母亲","p1Phone":"15957484352","p1Work":"","p2Name":"陈汉","p2Relation":"父亲","p2Phone":"15968423828","p2Work":"","addr":"浙江省宁波市北仑区新碶街道凌霄社区世茂湾,6幢202室"},{"id":5,"name":"褚安泽","gender":"男","classNo":"05","studentNo":"20240305","birth":"2011-10-07","total":426,"rank":433,"chinese":76,"math":91,"english":67,"science":121,"society":71,"p1Name":"戴丹","p1Relation":"母亲","p1Phone":"13958220674","p1Work":"宁波市北仑区妇幼保健院","p2Name":"褚金波","p2Relation":"父亲","p2Phone":"15988600093","p2Work":"宁波市北仑区白峰街道办事处","addr":"浙江省宁波市北仑区新碶街道茉莉社区黄山豪庭,15幢803室"},{"id":6,"name":"付子悦","gender":"女","classNo":"06","studentNo":"20240306","birth":"2011-10-24","total":207.5,"rank":633,"chinese":68,"math":16.5,"english":30,"science":56,"society":37,"p1Name":"胡园园","p1Relation":"父亲","p1Phone":"18658273333","p1Work":"","p2Name":"付广定","p2Relation":"母亲","p2Phone":"13216691713","p2Work":"","addr":"浙江省宁波市北仑区新碶街道香堇社区花样年花郡,2栋503室"},{"id":7,"name":"顾笑嫣","gender":"女","classNo":"07","studentNo":"20240307","birth":"2011-05-01","total":268.5,"rank":600,"chinese":73,"math":39.5,"english":62.5,"science":48.5,"society":45,"p1Name":"顾志洪","p1Relation":"父亲","p1Phone":"13858282881","p1Work":"宁波港集团","p2Name":"梅莹莹","p2Relation":"母亲","p2Phone":"15967854551","p2Work":"北仑区人民医院","addr":"浙江省宁波市北仑区新碶街道玉兰社区里仁花园,14幢204室"},{"id":8,"name":"贺辰睿","gender":"男","classNo":"08","studentNo":"20240308","birth":"2012-05-19","total":232,"rank":622,"chinese":66.5,"math":47,"english":31.5,"science":50,"society":37,"p1Name":"陆燕芬","p1Relation":"母亲","p1Phone":"15924385825","p1Work":"","p2Name":"贺良","p2Relation":"父亲","p2Phone":"15967867125","p2Work":"","addr":"浙江省宁波市北仑区新碶街道香堇社区花样年花郡,18幢503室"},{"id":9,"name":"贺子轩","gender":"男","classNo":"09","studentNo":"20240309","birth":"2012-02-13","total":519.5,"rank":193,"chinese":83.5,"math":107,"english":108.5,"science":140.5,"society":80,"p1Name":"贺海潮","p1Relation":"父亲","p1Phone":"13777278870","p1Work":"宁波市北仑区人民法院","p2Name":"黄芳","p2Relation":"母亲","p2Phone":"13777968607","p2Work":"宁波市柴桥中学","addr":"浙江省宁波市北仑区新碶街道塘湾社区锦绣千丈,2幢401室"},{"id":10,"name":"胡子琪","gender":"女","classNo":"10","studentNo":"20240310","birth":"2012-05-10","total":544,"rank":93,"chinese":91,"math":109,"english":101,"science":156,"society":87,"p1Name":"胡亦锋","p1Relation":"父亲","p1Phone":"13456128137","p1Work":"","p2Name":"董雅妮","p2Relation":"母亲","p2Phone":"13989363183","p2Work":"","addr":"浙江省宁波市北仑区新碶街道茉莉社区凯旋华庭,24幢502室"},{"id":11,"name":"李晓若","gender":"女","classNo":"11","studentNo":"20240311","birth":"2012-03-26","total":487.5,"rank":290,"chinese":87,"math":97.5,"english":95.5,"science":125.5,"society":82,"p1Name":"李柯","p1Relation":"父亲","p1Phone":"13456126075","p1Work":"宁波钢铁有限公司","p2Name":"汪云英","p2Relation":"母亲","p2Phone":"13606843985","p2Work":"宁波申洲针织有限公司","addr":"浙江省宁波市北仑区新碶街道香堇社区铂宁府,13幢2802室"},{"id":12,"name":"李余睿","gender":"男","classNo":"12","studentNo":"20240312","birth":"2011-09-21","total":543,"rank":96,"chinese":87.5,"math":110,"english":103.5,"science":156,"society":86,"p1Name":"吴杰","p1Relation":"母亲","p1Phone":"15968033127","p1Work":"北仑区中医院","p2Name":"李云","p2Relation":"父亲","p2Phone":"13884406159","p2Work":"北仑区高塘学校","addr":"浙江省宁波市北仑区新碶街道香堇社区花样年花郡,8幢204室"},{"id":13,"name":"凌瑞言","gender":"男","classNo":"13","studentNo":"20240313","birth":"2011-10-22","total":578.5,"rank":7,"chinese":97,"math":117,"english":110,"science":160,"society":94.5,"p1Name":"刘云","p1Relation":"母亲","p1Phone":"18006844112","p1Work":"","p2Name":"凌广亮","p2Relation":"父亲","p2Phone":"13616785376","p2Work":"","addr":"浙江省宁波市北仑区新碶街道塘湾社区四季桂,20幢401"},{"id":14,"name":"刘琦伟","gender":"男","classNo":"14","studentNo":"20240314","birth":"2012-05-09","total":320.5,"rank":560,"chinese":70.5,"math":74.5,"english":41,"science":100,"society":34.5,"p1Name":"林梦露","p1Relation":"母亲","p1Phone":"13586906009","p1Work":"","p2Name":"","p2Relation":"","p2Phone":"","p2Work":"","addr":"浙江省宁波市北仑区新碶街道凌霄社区世茂湾,12幢1502室"},{"id":15,"name":"楼晨希","gender":"女","classNo":"15","studentNo":"20240315","birth":"2012-04-12","total":561,"rank":40,"chinese":97.5,"math":115,"english":113.5,"science":144.5,"society":90.5,"p1Name":"叶欧","p1Relation":"母亲","p1Phone":"15267839050","p1Work":"宁波韵升磁体元件技术有限公司","p2Name":"楼世力","p2Relation":"父亲","p2Phone":"18106610995","p2Work":"湖州盈创营销策划有限公司","addr":"浙江省宁波市北仑区新碶街道塘湾社区四季桂,1幢705室"},{"id":16,"name":"楼晨沅","gender":"女","classNo":"16","studentNo":"20240316","birth":"2012-04-12","total":529,"rank":152,"chinese":94,"math":103,"english":112.5,"science":133,"society":86.5,"p1Name":"叶欧","p1Relation":"母亲","p1Phone":"15267839050","p1Work":"宁波韵升磁体元件技术有限公司","p2Name":"楼世力","p2Relation":"父亲","p2Phone":"18106610995","p2Work":"湖州盈创营销策划有限公司","addr":"浙江省宁波市北仑区新碶街道塘湾社区四季桂,1幢705室"},{"id":17,"name":"楼晓沐","gender":"男","classNo":"17","studentNo":"20240317","birth":"2012-04-26","total":508,"rank":230,"chinese":88,"math":102,"english":101,"science":135,"society":82,"p1Name":"吴旭波","p1Relation":"母亲","p1Phone":"13805890096","p1Work":"","p2Name":"席春华","p2Relation":"父亲","p2Phone":"","p2Work":"","addr":"浙江省宁波市北仑区新碶街道凌霄社区世茂湾,16幢506室"},{"id":18,"name":"罗辰梓","gender":"女","classNo":"18","studentNo":"20240318","birth":"2012-08-27","total":569.5,"rank":21,"chinese":100.5,"math":108.5,"english":117,"science":151.5,"society":92,"p1Name":"卞玉洁","p1Relation":"母亲","p1Phone":"15905841489","p1Work":"","p2Name":"罗征帆","p2Relation":"父亲","p2Phone":"15968967426","p2Work":"","addr":"浙江省宁波市北仑区新碶街道玉兰社区东海明园,10幢503室"},{"id":19,"name":"麻玲玲","gender":"女","classNo":"19","studentNo":"20240319","birth":"2012-05-24","total":446.5,"rank":391,"chinese":86,"math":96.5,"english":86,"science":115.5,"society":62.5,"p1Name":"麻伟飞","p1Relation":"父亲","p1Phone":"13586576651","p1Work":"个体","p2Name":"刘小兰","p2Relation":"母亲","p2Phone":"13777173907","p2Work":"个体","addr":"浙江省宁波市北仑区新碶街道塘湾社区锦绣千丈,8幢1301室"},{"id":20,"name":"潘妍","gender":"女","classNo":"20","studentNo":"20240320","birth":"2011-10-19","total":512.5,"rank":215,"chinese":91.5,"math":98,"english":98,"science":140,"society":85,"p1Name":"赵学智","p1Relation":"母亲","p1Phone":"13806630346","p1Work":"","p2Name":"潘勇","p2Relation":"父亲","p2Phone":"13777215604","p2Work":"","addr":"浙江省宁波市北仑区新碶街道茉莉社区凯旋华庭,29幢1903室"},{"id":21,"name":"彭渝涵","gender":"女","classNo":"21","studentNo":"20240321","birth":"2011-12-31","total":517,"rank":200,"chinese":99,"math":109,"english":108.5,"science":132,"society":68.5,"p1Name":"陈士焕","p1Relation":"母亲","p1Phone":"18906558988","p1Work":"彭福清","p2Name":"","p2Relation":"","p2Phone":"","p2Work":"","addr":"浙江省宁波市北仑区新碶街道塘湾社区锦绣千丈,8幢104室"},{"id":22,"name":"钱可馨","gender":"女","classNo":"22","studentNo":"20240322","birth":"2012-06-07","total":484,"rank":299,"chinese":86,"math":92.5,"english":113,"science":108,"society":84.5,"p1Name":"钱涛","p1Relation":"父亲","p1Phone":"13656780174","p1Work":"宁波市北仑区恒欣物资有限公司","p2Name":"黄春柳","p2Relation":"母亲","p2Phone":"13566030394","p2Work":"宁波市北仑区欣兴宾馆","addr":"浙江省宁波市北仑区新碶街道塘湾社区四季桂,26幢108室"},{"id":23,"name":"秦志远","gender":"男","classNo":"23","studentNo":"20240323","birth":"2011-09-22","total":527,"rank":164,"chinese":92.5,"math":99,"english":102.5,"science":150.5,"society":82.5,"p1Name":"秦振","p1Relation":"父亲","p1Phone":"13819813497","p1Work":"宝武装备智能科技有限公司宁波分公司","p2Name":"秦欠欠","p2Relation":"母亲","p2Phone":"15867573976","p2Work":"宁波丹存托育有限公司","addr":"浙江省宁波市北仑区新碶街道塘湾社区四季桂,21幢205室"},{"id":24,"name":"沈晨希","gender":"女","classNo":"24","studentNo":"20240324","birth":"2012-04-02","total":550,"rank":67,"chinese":90,"math":102,"english":117,"science":156,"society":85,"p1Name":"沈群","p1Relation":"父亲","p1Phone":"13736131091","p1Work":"","p2Name":"陆峥艳","p2Relation":"母亲","p2Phone":"13567912925","p2Work":"","addr":"浙江省宁波市北仑区新碶街道香堇社区花样年花郡,1幢3105室"},{"id":25,"name":"唐梓峻","gender":"男","classNo":"25","studentNo":"20240325","birth":"2011-10-25","total":555.5,"rank":53,"chinese":101.5,"math":108,"english":101.5,"science":153.5,"society":91,"p1Name":"郭志娟","p1Relation":"母亲","p1Phone":"13967826543","p1Work":"","p2Name":"唐春芳","p2Relation":"父亲","p2Phone":"15168151333","p2Work":"","addr":"浙江省宁波市北仑区新碶街道香堇社区花样年花郡,3幢201室"},{"id":26,"name":"田诗宇","gender":"女","classNo":"26","studentNo":"20240326","birth":"2012-06-14","total":491,"rank":284,"chinese":87.5,"math":96.5,"english":97.5,"science":145.5,"society":64,"p1Name":"田野飞","p1Relation":"父亲","p1Phone":"13666599088","p1Work":"","p2Name":"邓丽","p2Relation":"母亲","p2Phone":"13567657229","p2Work":"","addr":"浙江省宁波市北仑区新碶街道芝兰社区中河家园,2幢301室"},{"id":27,"name":"王锦豪","gender":"男","classNo":"27","studentNo":"20240327","birth":"2012-04-21","total":517,"rank":200,"chinese":85.5,"math":105,"english":96,"science":150.5,"society":80,"p1Name":"王欣龙","p1Relation":"父亲","p1Phone":"15968903016","p1Work":"","p2Name":"","p2Relation":"","p2Phone":"","p2Work":"","addr":"浙江省宁波市北仑区新碶街道香堇社区铂宁府,8幢2801室"},{"id":28,"name":"王若天","gender":"男","classNo":"28","studentNo":"20240328","birth":"2011-11-16","total":467,"rank":345,"chinese":78,"math":107,"english":85.5,"science":137,"society":59.5,"p1Name":"余倩","p1Relation":"母亲","p1Phone":"15824202546","p1Work":"北仑电厂","p2Name":"王海春","p2Relation":"父亲","p2Phone":"13819819355","p2Work":"","addr":"浙江省宁波市北仑区新碶街道香堇社区铂宁府,15幢903室"},{"id":29,"name":"王信雅","gender":"女","classNo":"29","studentNo":"20240329","birth":"2011-10-12","total":517,"rank":200,"chinese":95,"math":107,"english":99,"science":137,"society":79,"p1Name":"王新阳","p1Relation":"父亲","p1Phone":"13567913576","p1Work":"宁波钢铁有限公司","p2Name":"张银娟","p2Relation":"母亲","p2Phone":"13616569096","p2Work":"敏实集团","addr":"浙江省宁波市北仑区新碶街道塘湾社区四季桂,8幢604室"},{"id":30,"name":"谢文瀚","gender":"男","classNo":"30","studentNo":"20240330","birth":"2011-12-02","total":496.5,"rank":268,"chinese":86,"math":108,"english":97.5,"science":134,"society":71,"p1Name":"曹燕君","p1Relation":"母亲","p1Phone":"13567913089","p1Work":"","p2Name":"谢囯辉","p2Relation":"父亲","p2Phone":"13655840882","p2Work":"","addr":"浙江省宁波市北仑区新碶街道香堇社区花样年花郡,1幢"},{"id":31,"name":"谢易東","gender":"男","classNo":"31","studentNo":"20240331","birth":"2012-01-02","total":537,"rank":121,"chinese":92.5,"math":111,"english":101,"science":152.5,"society":80,"p1Name":"胡飞凤","p1Relation":"母亲","p1Phone":"13586699757","p1Work":"宁波市北仑区大榭街道","p2Name":"谢继","p2Relation":"父亲","p2Phone":"13586865668","p2Work":"宁波钢铁有限公司","addr":"浙江省宁波市北仑区新碶街道凌霄社区世茂湾,8幢2904室"},{"id":32,"name":"谢知宏","gender":"男","classNo":"32","studentNo":"20240332","birth":"2012-01-24","total":459.5,"rank":366,"chinese":84.5,"math":81.5,"english":71.5,"science":153.5,"society":68.5,"p1Name":"李相颖","p1Relation":"母亲","p1Phone":"13858286660","p1Work":"北仑区人民医院","p2Name":"谢劲松","p2Relation":"父亲","p2Phone":"13906698119","p2Work":"个体","addr":"浙江省宁波市北仑区新碶街道香堇社区新隆新里程,4幢1402室"},{"id":33,"name":"徐一诺","gender":"男","classNo":"33","studentNo":"20240333","birth":"2012-05-28","total":507.5,"rank":231,"chinese":97,"math":110,"english":94.5,"science":137,"society":69,"p1Name":"王晓雨","p1Relation":"母亲","p1Phone":"13944163422","p1Work":"中国石油天然气第一建设有限公司","p2Name":"徐浩","p2Relation":"父亲","p2Phone":"15757809632","p2Work":"中海油大榭石化有限公司","addr":"浙江省宁波市北仑区新碶街道塘湾社区塘湾人家,12幢104室"},{"id":34,"name":"徐昱琳","gender":"女","classNo":"34","studentNo":"20240334","birth":"2011-11-16","total":339,"rank":545,"chinese":70.5,"math":85.5,"english":47,"science":86,"society":50,"p1Name":"赵昕","p1Relation":"母亲","p1Phone":"13484252580","p1Work":"","p2Name":"徐立","p2Relation":"父亲","p2Phone":"13958207684","p2Work":"","addr":"浙江省宁波市北仑区新碶街道塘湾社区四季桂,2幢201室"},{"id":35,"name":"徐煜博","gender":"男","classNo":"35","studentNo":"20240335","birth":"2012-04-29","total":480,"rank":306,"chinese":85,"math":101,"english":72,"science":136.5,"society":85.5,"p1Name":"李俊利","p1Relation":"母亲","p1Phone":"15824229046","p1Work":"个体工商户","p2Name":"徐大凯","p2Relation":"父亲","p2Phone":"15867127000","p2Work":"","addr":"浙江省宁波市北仑区新碶街道凌霄社区世茂湾,8幢904"},{"id":36,"name":"徐梓轶","gender":"男","classNo":"36","studentNo":"20240336","birth":"2012-07-30","total":293.5,"rank":584,"chinese":58.5,"math":64,"english":40.5,"science":89,"society":41.5,"p1Name":"徐方洲","p1Relation":"父亲","p1Phone":"15958249000","p1Work":"","p2Name":"刘振云","p2Relation":"母亲","p2Phone":"15058862604","p2Work":"","addr":"浙江省宁波市北仑区新碶街道玉兰社区东海明园,20幢704室"},{"id":37,"name":"许恩淇","gender":"女","classNo":"37","studentNo":"20240337","birth":"2012-07-02","total":460,"rank":365,"chinese":85,"math":81,"english":95.5,"science":119.5,"society":79,"p1Name":"李国英","p1Relation":"母亲","p1Phone":"13780049489","p1Work":"","p2Name":"许冬","p2Relation":"父亲","p2Phone":"13616783658","p2Work":"","addr":"浙江省宁波市北仑区新碶街道茉莉社区黄山豪庭,8幢304室"},{"id":38,"name":"杨子钦","gender":"男","classNo":"38","studentNo":"20240338","birth":"2012-03-06","total":337,"rank":547,"chinese":75.5,"math":72,"english":75.5,"science":52.5,"society":61.5,"p1Name":"杨华","p1Relation":"父亲","p1Phone":"15057404877","p1Work":"北仑海关技术中心","p2Name":"章萍萍","p2Relation":"母亲","p2Phone":"15867225955","p2Work":"宁波富邦家具有限公司","addr":"浙江省宁波市北仑区新碶街道香堇社区铂宁府,7幢701室"},{"id":39,"name":"叶毓恩","gender":"男","classNo":"39","studentNo":"20240339","birth":"2012-04-01","total":545,"rank":84,"chinese":90.5,"math":112,"english":111,"science":151.5,"society":80,"p1Name":"叶丛园","p1Relation":"父亲","p1Phone":"13456149583","p1Work":"","p2Name":"郑露","p2Relation":"母亲","p2Phone":"13646639945","p2Work":"","addr":"浙江省宁波市北仑区新碶街道茉莉社区黄山豪庭,6幢1508室"},{"id":40,"name":"叶梓涵","gender":"男","classNo":"40","studentNo":"20240340","birth":"2011-09-04","total":513.5,"rank":214,"chinese":78.5,"math":111,"english":94,"science":149,"society":81,"p1Name":"林静","p1Relation":"母亲","p1Phone":"13566038865","p1Work":"中国工商银行股份有限公司宁波北仑分行","p2Name":"叶军伟","p2Relation":"父亲","p2Phone":"18967892186","p2Work":"中芯集成电路（宁波）有限公司","addr":"浙江省宁波市北仑区新碶街道玉兰社区里仁花园,28幢304室"},{"id":41,"name":"章熙悦","gender":"女","classNo":"43","studentNo":"20240343","birth":"2012-02-01","total":574,"rank":12,"chinese":100,"math":114,"english":116.5,"science":160,"society":83.5,"p1Name":"章伟","p1Relation":"父亲","p1Phone":"17757039858","p1Work":"万华化学（宁波）容威聚氨酯有限公司","p2Name":"郜珊珊","p2Relation":"母亲","p2Phone":"17757039831","p2Work":"宁波企铭安全咨询有限公司","addr":"浙江省宁波市北仑区新碶街道凌霄社区世茂湾,17幢2005室"},{"id":42,"name":"郑欣彤","gender":"女","classNo":"44","studentNo":"20240344","birth":"2012-08-19","total":545,"rank":84,"chinese":91.5,"math":111,"english":110,"science":149,"society":83.5,"p1Name":"陈赛红","p1Relation":"母亲","p1Phone":"13586867973","p1Work":"北仑区霞浦学校","p2Name":"郑颖磊","p2Relation":"父亲","p2Phone":"13958311620","p2Work":"北仑电厂","addr":"浙江省宁波市北仑区新碶街道贝碶贝碶,贝碶村八组"},{"id":43,"name":"周煜凯","gender":"男","classNo":"45","studentNo":"20240345","birth":"2012-01-17","total":402,"rank":467,"chinese":82,"math":82,"english":60.5,"science":116.5,"society":61,"p1Name":"孙萍萍","p1Relation":"母亲","p1Phone":"15258280879","p1Work":"宁波晶创科技有限公司","p2Name":"周惠恩","p2Relation":"父亲","p2Phone":"13958309929","p2Work":"北仑公安分局小港派出所","addr":"浙江省宁波市北仑区新碶街道玉兰社区里仁花园"},{"id":44,"name":"周玥淇","gender":"女","classNo":"46","studentNo":"20240346","birth":"2012-03-08","total":468,"rank":340,"chinese":84.5,"math":96,"english":96.5,"science":115,"society":76,"p1Name":"吴七玲","p1Relation":"母亲","p1Phone":"13586870072","p1Work":"","p2Name":"周鑫","p2Relation":"父亲","p2Phone":"15906552757","p2Work":"","addr":"浙江省宁波市北仑区新碶街道香堇社区铂宁府"},{"id":45,"name":"资立钊","gender":"男","classNo":"47","studentNo":"20240347","birth":"2012-07-07","total":418.5,"rank":449,"chinese":79.5,"math":101.5,"english":63,"science":108.5,"society":66,"p1Name":"资亮","p1Relation":"父亲","p1Phone":"13757466799","p1Work":"宁波容德箱包有限公司","p2Name":"李芳","p2Relation":"母亲","p2Phone":"13738887003","p2Work":"宁波市北仑区大碶乐晨箱包制造厂","addr":"浙江省宁波市北仑区新碶街道塘湾社区和园,8幢1004室"}];
+
+/* 904班 Chinese grades */
+const CHINESE_904=[{"name":"王煜宁","chinese":101.5,"rank":1},{"name":"汪南言","chinese":101,"rank":2},{"name":"乐佳鑫","chinese":100.5,"rank":3},{"name":"陈若溪","chinese":97.5,"rank":4},{"name":"罗奕涵","chinese":96.5,"rank":5},{"name":"柯岚","chinese":96,"rank":6},{"name":"王振宇","chinese":95.5,"rank":7},{"name":"刘辰怡","chinese":95.5,"rank":8},{"name":"韩欣喻","chinese":93.5,"rank":9},{"name":"陈可佳","chinese":92.5,"rank":10},{"name":"孙乐佳","chinese":91,"rank":11},{"name":"郑晶","chinese":88.5,"rank":12},{"name":"乐昊宇","chinese":88,"rank":13},{"name":"周奕言","chinese":88,"rank":14},{"name":"马欣冉","chinese":87.5,"rank":15},{"name":"陈璟琰","chinese":87,"rank":16},{"name":"杨若飞","chinese":87,"rank":17},{"name":"杜明轩","chinese":86.5,"rank":18},{"name":"丁佑嘉","chinese":86,"rank":19},{"name":"徐嘉豪","chinese":85.5,"rank":20},{"name":"谢函珂","chinese":84.5,"rank":21},{"name":"顾浩宁","chinese":84,"rank":22},{"name":"王柯泽","chinese":83.5,"rank":23},{"name":"贺宇辰","chinese":83,"rank":24},{"name":"陆诗玥","chinese":82.5,"rank":25},{"name":"杨备驿","chinese":81.5,"rank":26},{"name":"虞子炎","chinese":80.5,"rank":27},{"name":"王俊博","chinese":78,"rank":28},{"name":"沙熠晨","chinese":77.5,"rank":29},{"name":"安若瑄","chinese":77.5,"rank":30},{"name":"张雨晴","chinese":76,"rank":31},{"name":"涂子皓","chinese":76,"rank":32},{"name":"戴钲融","chinese":75.5,"rank":33},{"name":"周梓翔","chinese":75.5,"rank":34},{"name":"曹子律","chinese":73.5,"rank":35},{"name":"夏启伦","chinese":73.5,"rank":36},{"name":"张兴航","chinese":73,"rank":37},{"name":"卢胤文","chinese":72,"rank":38},{"name":"付宇程","chinese":69.5,"rank":39},{"name":"唐煜轩","chinese":69.5,"rank":40},{"name":"赵浩翔","chinese":68.5,"rank":41},{"name":"周致远","chinese":68,"rank":42},{"name":"张嘉萱","chinese":67,"rank":43},{"name":"刘子晨","chinese":54.5,"rank":44},{"name":"王晟睿","chinese":54,"rank":45},{"name":"胡思涵","chinese":54,"rank":46}];
+
+const DEFAULT_SEATING=[["刘琦伟","徐梓轶","徐昱琳","叶梓涵","陈昕玥",null,null,null],["付子悦","周煜凯","贺辰睿","褚安泽","王信雅","顾笑嫣","徐煜博","凌瑞言"],["谢知宏","贺子轩","杨子钦","叶毓恩","罗辰梓","曹芯瑶","陈璟然","郑欣彤"],["潘妍","陈蕾羽","谢易東","李余睿","唐梓峻","王锦豪","谢文瀚","秦志远"],["彭渝涵","李晓若","麻玲玲","田诗宇","胡子琪","徐一诺","钱可馨","楼晨希"],["周玥淇","楼晓沐","王若天","许恩淇","资立钊","沈晨希","楼晨沅","章熙悦"]];
+
+/* Duty table from uploaded docx */
+const DEFAULT_DUTY={
+groups:[
+{name:"第一组",color:"#d96459"},
+{name:"第二组",color:"#6b8db5"},
+{name:"第三组",color:"#7ba87b"},
+{name:"第四组",color:"#e8b84b"}
+],
+tasks:[
+{name:"擦柜面窗台瓷砖连廊扶手",req:"要求无污渍，无水痕，纸巾抹过无灰，洗净抹布并归位。",students:["李晓若","胡子琪","付子悦","周玥淇"]},
+{name:"扫地",req:"尽快扫完以配合拖地同学，仔细清扫地面和角落，要求地面无垃圾，无明显灰尘。",students:["叶梓涵、麻玲玲","陈昕玥、徐昱琳","唐梓峻、曹芯瑶","楼晨沅、彭渝涵"]},
+{name:"拖地",req:"扫完地后再拖地，要求地面无污渍、水痕、脚印，顾及死角；拖完后洗净拖把并归位。",students:["李余睿、楼晓沐","章熙悦、陈蕾羽","王信雅、田诗宇","杨子钦、周煜凯"]},
+{name:"擦黑板桌椅摆放卫生检查",req:"每节课下及时擦净黑板，须擦讲台，保持黑板槽干净无粉尘。放学后水擦黑板和板槽。",students:["叶毓恩","徐一诺","顾笑嫣","楼晨希"]},
+{name:"倒垃圾",req:"至少一日两倒，垃圾桶满2/3时立即倾倒垃圾。",students:["徐梓轶","秦志远","王锦豪","资立钊"]},
+{name:"走廊扫拖",req:"走廊地面清扫拖净。",students:["谢易東","贺子轩","沈晨希","钱可馨"]},
+{name:"包干区",req:"要求包干区内无垃圾，无明显灰尘。",students:["许恩淇、贺辰睿","谢知宏、徐煜博","郑欣彤、谢文瀚","潘妍、褚安泽"]},
+{name:"课间餐",req:"负责课间餐发放与管理。",students:["王若天","","",""]}
+],
+notes:"1、中午12:00前完成所有值日，晚18:15前完成值日；\n2、擦教室瓷砖、窗台、讲台、书包柜、门框的同学：包括擦教室内瓷砖、讲台桌和粉笔槽、空调上面和外壳、书包柜、窗台及窗轨、开关的上沿；\n3、公共场地：东侧1-3楼楼梯、扶手；2楼连廊、扶手；\n4、郑欣彤负责每日卫生监督检查，刘琦伟负责每日就餐检查、就餐时卫生情况监督。"
+};
+
+const DEFAULT_COMMITTEE=[
+{group:"班委核心",icon:"👑",color:"#d96459",bg:"#fce8e4",members:[{pos:"班长",name:"章熙悦",duty:"全面负责班级日常管理，协调各班委工作"},{pos:"副班长",name:"郑欣彤",duty:"协助班长工作，负责班级考勤统计；每日卫生监督检查"}]},
+{group:"学习管理",icon:"📚",color:"#6b8db5",bg:"#e4edf5",members:[{pos:"学习委员",name:"凌瑞言",duty:"负责学习风气建设，组织学习互助小组"},{pos:"语文课代表",name:"彭渝涵",duty:"收发语文作业，传达语文老师通知"},{pos:"数学课代表",name:"楼晓沐",duty:"收发数学作业，传达数学老师通知"},{pos:"英语课代表",name:"叶毓恩",duty:"收发英语作业，领读英语早读"},{pos:"科学课代表",name:"李余睿",duty:"收发科学作业，管理实验室器材"}]},
+{group:"纪律卫生",icon:"🛡️",color:"#7ba87b",bg:"#e8f0e4",members:[{pos:"纪律委员",name:"谢知宏",duty:"维护课堂纪律，记录违纪情况"},{pos:"劳动委员",name:"唐梓峻",duty:"安排值日生，检查教室卫生"},{pos:"就餐检查",name:"刘琦伟",duty:"负责每日就餐检查、就餐时卫生情况监督"},{pos:"体育委员",name:"秦志远",duty:"组织体育活动，整队带操"}]},
+{group:"文艺宣传",icon:"🎨",color:"#9b7bb5",bg:"#f0e8f5",members:[{pos:"文艺委员",name:"楼晨希",duty:"组织文艺活动，编排班级节目"},{pos:"宣传委员",name:"陈蕾羽",duty:"负责黑板报和班级文化墙"},{pos:"生活委员",name:"潘妍",duty:"管理班费，关心同学生活"}]}
+];
+
+/* Timetable from uploaded image (2025学年第一学期) */
+const DEFAULT_TIMETABLE={
+single:[
+// 早读, 第1节, 第2节, 第3节, 第4节, 第5节, 第6节, 第7节, 第8节, 晚托, 夜
+[{s:"-",t:""},{s:"科学",t:"闫笑"},{s:"数学",t:"马琪波"},{s:"英语",t:"吴怡"},{s:"体育与健康",t:"陶佳哲"},{s:"历史",t:"郑曦"},{s:"语文",t:"谢心苒"},{s:"自习",t:""},{s:"自习",t:""},{s:"科晚",t:"闫笑"},{s:"科夜",t:"闫笑"}],
+[{s:"英早",t:"吴怡"},{s:"科学",t:"闫笑"},{s:"数学",t:"马琪波"},{s:"语文",t:"谢心苒"},{s:"道德与法治",t:"郑曦"},{s:"英语",t:"吴怡"},{s:"信息科技",t:"周碧霞"},{s:"劳动/综合实践",t:"谢心苒"},{s:"活动",t:"谢心苒"},{s:"社晚",t:"郑曦"},{s:"语夜",t:"谢心苒"}],
+[{s:"语早",t:"谢心苒"},{s:"科学",t:"闫笑"},{s:"语文",t:"谢心苒"},{s:"历史",t:"郑曦"},{s:"英语",t:"吴怡"},{s:"体育与健康",t:"陶佳哲"},{s:"数学",t:"马琪波"},{s:"音乐",t:"任俊松"},{s:"阅览",t:"谢心苒"},{s:"数晚",t:"马琪波"},{s:"数夜",t:"马琪波"}],
+[{s:"英早",t:"吴怡"},{s:"语文",t:"谢心苒"},{s:"数学",t:"马琪波"},{s:"心理",t:"郑飞宏"},{s:"道德与法治",t:"郑曦"},{s:"拓展性课程",t:""},{s:"拓展性课程",t:""},{s:"科学",t:"闫笑"},{s:"活动",t:"谢心苒"},{s:"英晚",t:"吴怡"},{s:"英夜",t:"吴怡"}],
+[{s:"语早",t:"谢心苒"},{s:"英语",t:"吴怡"},{s:"语文",t:"谢心苒"},{s:"数学",t:"马琪波"},{s:"科学",t:"闫笑"},{s:"美术",t:"周朝峰"},{s:"地理",t:"郑曦"},{s:"体育与健康",t:"陶佳哲"},{s:"自习",t:""},{s:"语晚",t:"谢心苒"},{s:"-",t:""}]
+],
+double:null
+};
+DEFAULT_TIMETABLE.double=JSON.parse(JSON.stringify(DEFAULT_TIMETABLE.single));
+
+const SUBJECTS={"语文":{c:"#d96459",b:"#fef5f0"},"数学":{c:"#6b8db5",b:"#f0f5fe"},"英语":{c:"#7ba87b",b:"#f0fef5"},"科学":{c:"#e8b84b",b:"#fefef0"},"历史":{c:"#9b7bb5",b:"#f5f0fe"},"体育与健康":{c:"#7ba87b",b:"#f0fef5"},"道德与法治":{c:"#9b7bb5",b:"#fef0f5"},"心理":{c:"#e8b84b",b:"#fefef0"},"信息科技":{c:"#6b8db5",b:"#f0f5fe"},"劳动/综合实践":{c:"#d96459",b:"#fef5f0"},"音乐":{c:"#9b7bb5",b:"#f5f0fe"},"美术":{c:"#d96459",b:"#fef5f0"},"地理":{c:"#9b7bb5",b:"#fef0f5"},"阅览":{c:"#a89a8a",b:"#f5eedd"},"自习":{c:"#a89a8a",b:"#f5eedd"},"活动":{c:"#a89a8a",b:"#f5eedd"},"拓展性课程":{c:"#d96459",b:"#fce8e4"},"英早":{c:"#7ba87b",b:"#f0fef5"},"语早":{c:"#d96459",b:"#fef5f0"},"科晚":{c:"#e8b84b",b:"#fefef0"},"社晚":{c:"#9b7bb5",b:"#f5f0fe"},"数晚":{c:"#6b8db5",b:"#f0f5fe"},"英晚":{c:"#7ba87b",b:"#f0fef5"},"语晚":{c:"#d96459",b:"#fef5f0"},"科夜":{c:"#e8b84b",b:"#fefef0"},"语夜":{c:"#d96459",b:"#fef5f0"},"数夜":{c:"#6b8db5",b:"#f0f5fe"},"英夜":{c:"#7ba87b",b:"#f0fef5"}};
+const DAYS=["周一","周二","周三","周四","周五"];
+const SLOTS=["早读\n07:30","第1节\n08:00","第2节\n08:50","第3节\n09:55","第4节\n10:50","第5节\n13:20","第6节\n14:20","第7节\n15:15","第8节\n16:10","晚托\n17:00","夜\n18:30"];
+const GROUP_NAMES=["红组","黄组","绿组","蓝组"];
+
+/* ===== STATE ===== */
+let DB={};
+function loadData(){
+  try{const s=localStorage.getItem(STORAGE_KEY);if(s){DB=JSON.parse(s);return}}catch(e){}
+  DB={students:JSON.parse(JSON.stringify(STUDENTS_DATA)),seating:JSON.parse(JSON.stringify(DEFAULT_SEATING)),duty:JSON.parse(JSON.stringify(DEFAULT_DUTY)),committee:JSON.parse(JSON.stringify(DEFAULT_COMMITTEE)),timetable:JSON.parse(JSON.stringify(DEFAULT_TIMETABLE)),dashboard:{attendance:[],discipline:[],homework:[],rewards:[],meetings:[],communication:[],growth:[],activities:[]}};
+  saveData();
+}
+function saveData(){localStorage.setItem(STORAGE_KEY,JSON.stringify(DB))}
+function resetData(){if(confirm('确定恢复所有数据为默认值？')){localStorage.removeItem(STORAGE_KEY);loadData();renderAll();toast('已恢复默认数据')}}
+
+/* ===== UTILS ===== */
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():''}
+function num(id){const el=document.getElementById(id);return el?(parseFloat(el.value)||0):0}
+function studentByName(n){return DB.students.find(s=>s.name===n)}
+function gradeLevel(score){
+  if(score>=500)return{level:"A",color:"#7ba87b"};
+  if(score>=400)return{level:"B",color:"#6b8db5"};
+  if(score>=300)return{level:"C",color:"#e8b84b"};
+  return{level:"D",color:"#d96459"};
+}
+function openModal(title,icon,bodyHtml,footHtml){
+  const m=document.getElementById('modal');
+  m.innerHTML=`<div class="modal-handle"></div><div class="modal-head"><h3>${icon?'<span>'+icon+'</span>':''}${title}</h3><button class="modal-close" onclick="closeModal()">✕</button></div><div class="modal-body">${bodyHtml}</div>${footHtml?'<div class="modal-foot">'+footHtml+'</div>':''}`;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show')}
+
+/* ===== NAVIGATION ===== */
+const NAV=[
+{id:"dashboard",icon:"🏠",label:"工作台"},
+{id:"seating",icon:"🪑",label:"座次表"},
+{id:"duty",icon:"🧹",label:"值日表"},
+{id:"grades",icon:"📊",label:"成绩分析"},
+{id:"roster",icon:"📋",label:"花名册"},
+{id:"committee",icon:"👑",label:"班委名单"},
+{id:"contacts",icon:"📞",label:"家长通讯录"},
+{id:"timetable",icon:"📅",label:"课程表"}
+];
+const TABBAR_IDS=["dashboard","seating","grades","contacts","timetable"];
+function renderDrawer(){
+  document.getElementById('drawerNav').innerHTML=NAV.map(n=>
+    `<div class="drawer-item ${n.id==='dashboard'?'active':''}" data-page="${n.id}" onclick="navigate('${n.id}')"><span class="drawer-icon">${n.icon}</span><span>${n.label}</span></div>`
+  ).join('');
+}
+function renderTabbar(){
+  document.getElementById('tabbar').innerHTML=TABBAR_IDS.map(id=>{
+    const n=NAV.find(x=>x.id===id);return`<div class="tab-item ${id==='dashboard'?'active':''}" data-page="${id}" onclick="navigate('${id}')"><span class="tab-icon">${n.icon}</span><span>${n.label}</span></div>`;
+  }).join('');
+}
+function navigate(pageId){
+  document.querySelectorAll('.drawer-item').forEach(i=>i.classList.toggle('active',i.dataset.page===pageId));
+  document.querySelectorAll('.tab-item').forEach(i=>i.classList.toggle('active',i.dataset.page===pageId));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+pageId));
+  const nav=NAV.find(n=>n.id===pageId);
+  document.getElementById('pageTitle').textContent=nav.label;
+  closeDrawer();
+  const fab=document.getElementById('fab');
+  const fabPages=['seating','duty','grades','roster','committee','contacts','timetable'];
+  fab.style.display=fabPages.includes(pageId)?'flex':'none';
+  const fn=window['render_'+pageId];if(fn)fn();
+}
+function toggleDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('drawerOverlay').classList.add('open')}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerOverlay').classList.remove('open')}
+function fabAction(){const active=document.querySelector('.page.active');if(!active)return;const pageId=active.id.replace('page-','');if(pageId==='seating')resetSeating();if(pageId==='grades')editAllGrades();if(pageId==='roster')addStudent();if(pageId==='timetable')resetTimetable()}
+
+/* ===== RENDER ALL ===== */
+function renderAll(){renderDrawer();renderTabbar();render_dashboard();render_seating();render_duty();render_grades();render_roster();render_committee();render_contacts();render_timetable()}
+
+/* ===== DASHBOARD ===== */
+function render_dashboard(){
+  const now=new Date();const h=now.getHours();
+  const greeting=h<6?'凌晨好':h<12?'早上好':h<14?'中午好':h<18?'下午好':'晚上好';
+  const male=DB.students.filter(s=>s.gender==='男').length;
+  const female=DB.students.filter(s=>s.gender==='女').length;
+  const avg=DB.students.reduce((a,s)=>a+s.total,0)/DB.students.length;
+  const regular=[
+    {icon:"✅",title:"考勤管理",desc:"出勤打卡，迟到早退",color:"#d96459",bg:"#fce8e4",tags:["出勤","迟到"],type:"attendance"},
+    {icon:"📏",title:"纪律情况",desc:"课堂纪律、课间秩序",color:"#6b8db5",bg:"#e4edf5",tags:["纪律","课间"],type:"discipline"},
+    {icon:"📝",title:"作业情况",desc:"各科作业完成追踪",color:"#7ba87b",bg:"#e8f0e4",tags:["完成率","优秀"],type:"homework"},
+    {icon:"🏅",title:"奖惩记录",desc:"表扬与处分记录",color:"#e8b84b",bg:"#fbf0d8",tags:["表扬","扣分"],type:"rewards"}
+  ];
+  const special=[
+    {icon:"📢",title:"班会记录",desc:"主题班会策划总结",color:"#9b7bb5",bg:"#f0e8f5",tags:["主题","总结"],type:"meetings"},
+    {icon:"💬",title:"家校沟通",desc:"家长沟通与家访",color:"#d96459",bg:"#fce8e4",tags:["电话","家访"],type:"communication"},
+    {icon:"🌱",title:"学生成长",desc:"成长档案与心理观察",color:"#7ba87b",bg:"#e8f0e4",tags:["档案","心理"],type:"growth"},
+    {icon:"🎉",title:"班级活动",desc:"活动策划与精彩瞬间",color:"#6b8db5",bg:"#e4edf5",tags:["活动","照片"],type:"activities"}
+  ];
+  const cardHtml=c=>`<div class="dash-card" style="--cc:${c.color};--cb:${c.bg}" onclick="showDashDetail('${c.type}','${c.title}','${c.icon}')"><div class="dash-card-icon" style="background:${c.bg}">${c.icon}</div><div class="dash-card-title">${c.title}</div><div class="dash-card-desc">${c.desc}</div>${c.tags.map(t=>`<span class="dash-tag">${t}</span>`).join('')}</div>`;
+  document.getElementById('page-dashboard').innerHTML=`
+    <div class="greet-banner"><div class="greet-content">
+      <div class="greet-cat">🐱</div>
+      <div class="greet-hello">${greeting}，初三3班编辑部</div>
+      <div class="greet-sub">${now.getMonth()+1}月${now.getDate()}日 · ${'日一二三四五六'[now.getDay()]}曜日</div>
+      <div class="greet-stats">
+        <div class="greet-stat">👤<strong>${DB.students.length}</strong>人</div>
+        <div class="greet-stat">👦<strong>${male}</strong></div>
+        <div class="greet-stat">👧<strong>${female}</strong></div>
+        <div class="greet-stat">📈均<strong>${avg.toFixed(0)}</strong></div>
+      </div>
+    </div></div>
+    <div class="section-label">📰 常规工作 <span class="badge">日常</span></div>
+    <div class="dash-grid">${regular.map(cardHtml).join('')}</div>
+    <div class="section-label">✨ 特色工作 <span class="badge">建设</span></div>
+    <div class="dash-grid">${special.map(cardHtml).join('')}</div>`;
+}
+function showDashDetail(type,title,icon){
+  const items=DB.dashboard[type]||[];
+  const dm={attendance:{f:[{k:"date",l:"日期"},{k:"student",l:"学生"},{k:"status",l:"状态"},{k:"note",l:"备注"}]},discipline:{f:[{k:"date",l:"日期"},{k:"student",l:"学生"},{k:"issue",l:"问题"},{k:"action",l:"处理"}]},homework:{f:[{k:"date",l:"日期"},{k:"subject",l:"科目"},{k:"status",l:"完成"},{k:"note",l:"备注"}]},rewards:{f:[{k:"date",l:"日期"},{k:"student",l:"学生"},{k:"type",l:"类型"},{k:"reason",l:"事由"}]},meetings:{f:[{k:"date",l:"日期"},{k:"topic",l:"主题"},{k:"summary",l:"总结"}]},communication:{f:[{k:"date",l:"日期"},{k:"student",l:"学生"},{k:"parent",l:"家长"},{k:"content",l:"内容"}]},growth:{f:[{k:"date",l:"日期"},{k:"student",l:"学生"},{k:"observation",l:"观察"}]},activities:{f:[{k:"date",l:"日期"},{k:"name",l:"活动"},{k:"detail",l:"详情"}]}};
+  const cfg=dm[type];
+  let listHtml=items.length?items.map((it,i)=>`<div class="detail-item">${cfg.f.map(f=>`<span class="label">${f.l}</span><span class="val">${it[f.k]||'—'}</span>`).join('')}<button class="btn btn-danger btn-sm" onclick="DB.dashboard.${type}.splice(${i},1);saveData();showDashDetail('${type}','${title}','${icon}')">删</button></div>`).join(''):'<div style="text-align:center;padding:20px;color:var(--text-3);font-size:12px">暂无记录</div>';
+  let formHtml=cfg.f.map(f=>`<div class="form-group" style="margin-bottom:6px"><input class="form-input" id="dash_${f.k}" placeholder="${f.l}"></div>`).join('');
+  openModal(title,icon,listHtml+`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)"><div style="font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:6px">➕ 添加新记录</div>${formHtml}</div>`,`<button class="btn btn-ghost" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="addDashRecord('${type}','${title}','${icon}')">添加</button>`);
+}
+function addDashRecord(type,title,icon){
+  const dm={attendance:["date","student","status","note"],discipline:["date","student","issue","action"],homework:["date","subject","status","note"],rewards:["date","student","type","reason"],meetings:["date","topic","summary"],communication:["date","student","parent","content"],growth:["date","student","observation"],activities:["date","name","detail"]};
+  const fields=dm[type];const obj={};
+  fields.forEach(f=>{obj[f]=val('dash_'+f)});
+  if(!obj[fields[0]]){toast('请填写关键信息');return}
+  DB.dashboard[type].push(obj);saveData();showDashDetail(type,title,icon);toast('已添加');
+}
+
+/* ===== SEATING (讲台在底部，列间距加大，点击选中调换) ===== */
+let seatingSearch='',seatingGroup=-1;
+let selectedSeat=null; // {ri,ci} 选中的座位
+let seatEditMode=false; // 编辑模式开关
+function render_seating(){
+  document.getElementById('page-seating').innerHTML=`
+    <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="搜索学生..." value="${seatingSearch}" oninput="seatingSearch=this.value;render_seating()"></div>
+    <div class="seating-toolbar">
+      <div class="group-filter"><div class="group-chip ${seatingGroup===-1?'active':''}" data-g="-1" onclick="seatingGroup=-1;render_seating()">全部</div>${GROUP_NAMES.map((n,i)=>`<div class="group-chip ${seatingGroup===i?'active':''}" data-g="${i}" onclick="seatingGroup=${i};render_seating()">${n}</div>`).join('')}</div>
+      <button class="swap-toggle-btn ${seatEditMode?'active':''}" onclick="toggleSwapMode()">${seatEditMode?'✅ 调换中':'🔄 调换座位'}</button>
+    </div>
+    ${seatEditMode?`<div style="font-size:11px;color:var(--accent);margin-bottom:6px;text-align:center;font-weight:600">💡 先点一个座位，再点另一个座位即可调换</div>`:''}
+    <div class="seating-wrap"><div class="seating-grid">
+      ${DB.seating.map((row,ri)=>renderSeatingRow(row,ri)).join('')}
+      <div class="podium">📖 讲 台</div>
+    </div></div>`;
+}
+function renderSeatingRow(row,ri){
+  let html='<div class="seating-row">';
+  row.forEach((name,ci)=>{
+    html+=renderSeat(name,ri,ci);
+    if(ci===1||ci===3||ci===5)html+='<div class="col-gap"></div>';
+  });
+  html+='</div>';return html;
+}
+function renderSeat(name,ri,ci){
+  const group=Math.floor(ci/2);
+  const s=name?studentByName(name):null;
+  const isEmpty=!name;
+  const isSearched=seatingSearch&&name&&name.includes(seatingSearch);
+  const isGroupHi=seatingGroup>=0&&group===seatingGroup;
+  const isSelected=selectedSeat&&selectedSeat.ri===ri&&selectedSeat.ci===ci;
+  const cls=['seat',isEmpty?'empty':'',isSearched?'searched':'',isGroupHi?'g'+group:'',isSelected?'selected-seat':''].join(' ');
+  const handlers=`data-r="${ri}" data-c="${ci}" onclick="seatClick(${ri},${ci})"`;
+  if(!s)return`<div class="${cls}" ${handlers}><div class="seat-name">空位</div></div>`;
+  return`<div class="${cls}" ${handlers}><div class="seat-name">${s.name}</div><div class="seat-no">${s.classNo}号</div><div class="seat-gender ${s.gender==='男'?'male':'female'}">${s.gender==='男'?'♂':'♀'}</div></div>`;
+}
+
+/* --- 点击选中调换逻辑 --- */
+function toggleSwapMode(){
+  seatEditMode=!seatEditMode;
+  selectedSeat=null;
+  render_seating();
+  if(seatEditMode)toast('调换模式：点两个座位即可调换');
+}
+function seatClick(ri,ci){
+  if(seatEditMode){
+    // 调换模式
+    if(!selectedSeat){
+      // 第一次点击：选中
+      selectedSeat={ri,ci};
+      if(navigator.vibrate)navigator.vibrate(15);
+      render_seating();
+    }else if(selectedSeat.ri===ri&&selectedSeat.ci===ci){
+      // 再次点击同一个：取消选中
+      selectedSeat=null;
+      render_seating();
+    }else{
+      // 第二次点击：执行调换
+      const tmp=DB.seating[ri][ci];
+      DB.seating[ri][ci]=DB.seating[selectedSeat.ri][selectedSeat.ci];
+      DB.seating[selectedSeat.ri][selectedSeat.ci]=tmp;
+      saveData();
+      selectedSeat=null;
+      render_seating();
+      toast('座位已调换');
+      if(navigator.vibrate)navigator.vibrate(30);
+    }
+  }else{
+    // 普通模式：点击编辑
+    editSeat(ri,ci);
+  }
+}
+function editSeat(ri,ci){
+  const current=DB.seating[ri][ci];
+  const unseated=DB.students.filter(s=>!DB.seating.flat().includes(s.name));
+  const opts=(current?`<option value="${current}" selected>${current}（当前）</option>`:'').concat(unseated.map(s=>`<option value="${s.name}">${s.name}（${s.classNo}号）</option>`)).join('');
+  openModal('编辑座位','🪑',`<div class="form-group"><label class="form-label">第${ri+1}排 第${ci+1}列</label><select class="form-select" id="seat_student"><option value="">— 空位 —</option>${opts}</select></div>${current?`<button class="btn btn-danger btn-sm" onclick="clearSeat(${ri},${ci})">🗑 清空此座位</button>`:''}`,`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveSeat(${ri},${ci})">保存</button>`);
+}
+function saveSeat(ri,ci){DB.seating[ri][ci]=val('seat_student')||null;saveData();closeModal();render_seating();toast('已更新')}
+function clearSeat(ri,ci){DB.seating[ri][ci]=null;saveData();closeModal();render_seating();toast('已清空')}
+function resetSeating(){DB.seating=JSON.parse(JSON.stringify(DEFAULT_SEATING));saveData();render_seating();toast('已恢复默认')}
+
+/* ===== DUTY (按上传值日表排列，含包干区) ===== */
+let dutyView='groups';
+function render_duty(){
+  const d=DB.duty;
+  let html=`<div class="duty-tabs"><button class="${dutyView==='groups'?'active':''}" onclick="dutyView='groups';render_duty()">按组查看</button><button class="${dutyView==='tasks'?'active':''}" onclick="dutyView='tasks';render_duty()">按任务查看</button></div>`;
+  if(dutyView==='groups'){
+    d.groups.forEach((g,gi)=>{
+      html+=`<div class="duty-group-card"><div class="duty-group-head" style="background:${g.color}">${g.name}</div>`;
+      d.tasks.forEach(t=>{
+        const stu=t.students[gi];
+        if(stu)html+=`<div class="duty-task-item"><div><div class="duty-task-name">${t.name}</div><div class="duty-task-req">${t.req}</div></div><div class="duty-students">${stu}</div></div>`;
+      });
+      html+='</div>';
+    });
+  }else{
+    d.tasks.forEach(t=>{
+      html+=`<div class="card"><div class="card-head"><h3><span>${t.name}</span></h3></div><div class="card-body">`;
+      d.groups.forEach((g,gi)=>{
+        const stu=t.students[gi];
+        html+=`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${g.color};flex-shrink:0"></span><span style="font-size:11px;color:var(--text-2);min-width:50px">${g.name}</span><span style="font-size:13px;font-weight:500">${stu||'—'}</span></div>`;
+      });
+      html+=`<div class="duty-task-req" style="margin-top:8px">${t.req}</div></div></div>`;
+    });
+  }
+  html+=`<div class="duty-notes">${d.notes.replace(/\n/g,'<br>')}</div>`;
+  document.getElementById('page-duty').innerHTML=html;
+}
+
+/* ===== GRADES (新数据，含904班语文) ===== */
+let gradeTab='class3',gradeSortBy='total',gradeSortDir='desc';
+function render_grades(){
+  const page=document.getElementById('page-grades');
+  let html=`<div class="grade-sub-tabs"><button class="${gradeTab==='class3'?'active':''}" onclick="gradeTab='class3';render_grades()">3班全科</button><button class="${gradeTab==='chinese904'?'active':''}" onclick="gradeTab='chinese904';render_grades()">904班语文</button></div>`;
+  if(gradeTab==='class3'){
+    const students=[...DB.students].filter(s=>s.total>0).sort((a,b)=>gradeSortDir==='desc'?b[gradeSortBy]-a[gradeSortBy]:a[gradeSortBy]-b[gradeSortBy]);
+    const avg={chinese:0,math:0,english:0,science:0,society:0,total:0};
+    students.forEach(s=>{avg.chinese+=s.chinese;avg.math+=s.math;avg.english+=s.english;avg.science+=s.science;avg.society+=s.society;avg.total+=s.total});
+    Object.keys(avg).forEach(k=>avg[k]=(avg[k]/students.length).toFixed(1));
+    const max={total:Math.max(...students.map(s=>s.total))};
+    const min={total:Math.min(...students.map(s=>s.total))};
+    const subjects=[{k:'chinese',n:'语文',c:'#d96459'},{k:'math',n:'数学',c:'#6b8db5'},{k:'english',n:'英语',c:'#7ba87b'},{k:'science',n:'科学',c:'#e8b84b'},{k:'society',n:'社会',c:'#9b7bb5'}];
+    const bars=subjects.map(s=>`<div class="bar-item"><div class="bar" style="height:${avg[s.k]/120*120}px;background:${s.c}"><span class="bar-val">${avg[s.k]}</span></div><div class="bar-label">${s.n}</div></div>`).join('');
+    const levels={A:0,B:0,C:0,D:0};
+    students.forEach(s=>{const l=gradeLevel(s.total);levels[l.level]++});
+    const total=students.length;const colors={A:'#7ba87b',B:'#6b8db5',C:'#e8b84b',D:'#d96459'};
+    let acc=0;const conicParts=[];
+    Object.entries(levels).forEach(([k,v])=>{const pct=v/total*100;conicParts.push(`${colors[k]} ${acc}% ${acc+pct}%`);acc+=pct});
+    html+=`
+    <div class="grade-stats">
+      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val">${avg.total}</div><div class="stat-label">均分</div></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-val">${max.total.toFixed(1)}</div><div class="stat-label">最高</div></div>
+      <div class="stat-card"><div class="stat-icon">📉</div><div class="stat-val">${min.total.toFixed(1)}</div><div class="stat-label">最低</div></div>
+      <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val">${students.length}</div><div class="stat-label">参考人数</div></div>
+    </div>
+    <div class="chart-card"><h4>📊 各科平均分</h4><div class="bar-chart">${bars}</div></div>
+    <div class="chart-card"><h4>🥧 总成绩等级分布</h4><div class="pie-chart"><div class="pie" style="background:conic-gradient(${conicParts.join(',')})"></div><div class="pie-legend">${Object.entries(levels).map(([k,v])=>`<div class="pie-legend-item"><div class="pie-legend-dot" style="background:${colors[k]}"></div>${k}级（${k==='A'?'500+':k==='B'?'400-499':k==='C'?'300-399':'<300'}）<strong>${v}人</strong></div>`).join('')}</div></div></div>
+    <div class="card"><div class="card-head"><h3><span>🏆</span>成绩排名</h3><button class="btn btn-primary btn-sm" onclick="editAllGrades()">✏️ 编辑</button></div><div class="card-body" style="padding:0;overflow-x:auto">
+      <table class="grade-table"><thead><tr><th>班名</th><th>姓名</th><th>性</th><th onclick="sortGrades('chinese')" style="cursor:pointer">语</th><th onclick="sortGrades('math')" style="cursor:pointer">数</th><th onclick="sortGrades('english')" style="cursor:pointer">英</th><th onclick="sortGrades('science')" style="cursor:pointer">科</th><th onclick="sortGrades('society')" style="cursor:pointer">社</th><th onclick="sortGrades('total')" style="cursor:pointer">总分</th><th>校名</th></tr></thead>
+      <tbody>${students.map((s,i)=>{const lv=gradeLevel(s.total);const rc=i<3?'rank-'+(i+1):'';return`<tr><td class="rank ${rc}">${i+1}</td><td style="font-weight:600">${s.name}</td><td><span class="gender-tag ${s.gender==='男'?'male':'female'}">${s.gender}</span></td><td>${s.chinese}</td><td>${s.math}</td><td>${s.english}</td><td>${s.science}</td><td>${s.society}</td><td style="font-weight:700">${s.total}</td><td style="font-size:10px;color:var(--text-2)">${s.rank||'—'}</td></tr>`}).join('')}</tbody></table>
+    </div></div>`;
+  }else{
+    // 904班语文排名
+    const sorted=[...CHINESE_904].sort((a,b)=>gradeSortDir==='desc'?b.chinese-a.chinese:a.chinese-b.chinese);
+    const avg=(CHINESE_904.reduce((a,s)=>a+s.chinese,0)/CHINESE_904.length).toFixed(1);
+    const max=Math.max(...CHINESE_904.map(s=>s.chinese));
+    const min=Math.min(...CHINESE_904.map(s=>s.chinese));
+    const pass=CHINESE_904.filter(s=>s.chinese>=60).length;
+    html+=`
+    <div class="grade-stats">
+      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val">${avg}</div><div class="stat-label">语文均分</div></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-val">${max}</div><div class="stat-label">最高分</div></div>
+      <div class="stat-card"><div class="stat-icon">📉</div><div class="stat-val">${min}</div><div class="stat-label">最低分</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val">${pass}</div><div class="stat-label">及格人数</div></div>
+    </div>
+    <div class="card"><div class="card-head"><h3><span>📖</span>904班语文成绩排名</h3></div><div class="card-body" style="padding:0;overflow-x:auto">
+      <table class="grade-table"><thead><tr><th>班名</th><th>姓名</th><th>语文分数</th><th>校排名</th></tr></thead>
+      <tbody>${sorted.map((s,i)=>{const rc=i<3?'rank-'+(i+1):'';return`<tr><td class="rank ${rc}">${i+1}</td><td style="font-weight:600">${s.name}</td><td style="font-weight:700;color:var(--accent)">${s.chinese}</td><td>${s.rank}</td></tr>`}).join('')}</tbody></table>
+    </div></div>`;
+  }
+  page.innerHTML=html;
+}
+function sortGrades(by){if(gradeSortBy===by){gradeSortDir=gradeSortDir==='desc'?'asc':'desc'}else{gradeSortBy=by;gradeSortDir='desc'}render_grades()}
+function editAllGrades(){
+  const rows=DB.students.filter(s=>s.total>0).map(s=>`<tr><td style="font-weight:600;font-size:11px">${s.name}</td><td><input class="grade-input" type="number" step="0.5" value="${s.chinese}" data-id="${s.id}" data-k="chinese"></td><td><input class="grade-input" type="number" step="0.5" value="${s.math}" data-id="${s.id}" data-k="math"></td><td><input class="grade-input" type="number" step="0.5" value="${s.english}" data-id="${s.id}" data-k="english"></td><td><input class="grade-input" type="number" step="0.5" value="${s.science}" data-id="${s.id}" data-k="science"></td><td><input class="grade-input" type="number" step="0.5" value="${s.society}" data-id="${s.id}" data-k="society"></td></tr>`).join('');
+  openModal('编辑成绩','✏️',`<div style="overflow-x:auto"><table class="grade-table"><thead><tr><th>姓名</th><th>语</th><th>数</th><th>英</th><th>科</th><th>社</th></tr></thead><tbody>${rows}</tbody></table></div>`,`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveAllGrades()">保存</button>`);
+}
+function saveAllGrades(){
+  document.querySelectorAll('.grade-input').forEach(inp=>{const id=parseInt(inp.dataset.id),k=inp.dataset.k,v=parseFloat(inp.value);const s=DB.students.find(s=>s.id===id);if(s&&!isNaN(v)){s[k]=v;s.total=s.chinese+s.math+s.english+s.science+s.society}});
+  saveData();closeModal();render_grades();toast('成绩已保存');
+}
+
+/* ===== ROSTER ===== */
+let rosterView='card',rosterSearch='';
+function render_roster(){
+  const filtered=DB.students.filter(s=>!rosterSearch||s.name.includes(rosterSearch)||s.studentNo.includes(rosterSearch)||s.classNo.includes(rosterSearch));
+  const male=filtered.filter(s=>s.gender==='男').length;
+  document.getElementById('page-roster').innerHTML=`
+    <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="搜索姓名/学号..." value="${rosterSearch}" oninput="rosterSearch=this.value;render_roster()"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:11px;color:var(--text-2)">共${filtered.length}人（男${male}女${filtered.length-male}）</span><div class="view-toggle"><button class="${rosterView==='table'?'active':''}" onclick="rosterView='table';render_roster()">表格</button><button class="${rosterView==='card'?'active':''}" onclick="rosterView='card';render_roster()">卡片</button></div></div>
+    ${rosterView==='table'?`<div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="roster-table"><thead><tr><th>编号</th><th>姓名</th><th>性别</th><th>总分</th><th>操作</th></tr></thead><tbody>${filtered.map(s=>`<tr><td>${s.classNo}</td><td style="font-weight:600">${s.name}</td><td><span class="gender-tag ${s.gender==='男'?'male':'female'}">${s.gender}</span></td><td>${s.total||'—'}</td><td><button class="btn btn-ghost btn-sm" onclick="editStudent(${s.id})">编辑</button></td></tr>`).join('')}</tbody></table></div></div>`
+    :`<div class="roster-cards">${filtered.map(s=>{const c=s.gender==='男'?'#6b8db5':'#d96459';const bg=s.gender==='男'?'#e4edf5':'#fce8e4';return`<div class="roster-card"><div class="roster-card-head"><div class="roster-avatar" style="background:${bg};color:${c}">${s.name[0]}</div><div><div class="roster-card-name">${s.name}</div><div class="roster-card-no">${s.classNo}号</div></div></div><div class="roster-card-info">${s.gender} · 总分${s.total||'—'}<br>${s.birth||''}</div><button class="btn btn-ghost btn-sm" style="margin-top:6px;width:100%" onclick="editStudent(${s.id})">编辑</button></div>`}).join('')}</div>`}`;
+}
+function addStudent(){
+  const newId=Math.max(...DB.students.map(s=>s.id))+1;
+  openModal('添加学生','➕',`<div class="form-row"><div class="form-group"><label class="form-label">姓名</label><input class="form-input" id="st_name"></div><div class="form-group"><label class="form-label">性别</label><select class="form-select" id="st_gender"><option value="男">男</option><option value="女">女</option></select></div></div><div class="form-row"><div class="form-group"><label class="form-label">编号</label><input class="form-input" id="st_classNo" value="${String(newId).padStart(2,'0')}"></div><div class="form-group"><label class="form-label">学号</label><input class="form-input" id="st_studentNo"></div></div><div class="form-group"><label class="form-label">出生日期</label><input class="form-input" id="st_birth" type="date"></div>`,`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveNewStudent(${newId})">添加</button>`);
+}
+function saveNewStudent(id){
+  const s={id,name:val('st_name'),gender:val('st_gender'),classNo:val('st_classNo'),studentNo:val('st_studentNo'),birth:val('st_birth'),total:0,rank:0,chinese:0,math:0,english:0,science:0,society:0,p1Name:'',p1Relation:'',p1Phone:'',p1Work:'',p2Name:'',p2Relation:'',p2Phone:'',p2Work:'',addr:''};
+  if(!s.name){toast('请输入姓名');return}
+  DB.students.push(s);saveData();closeModal();render_roster();toast('已添加');
+}
+function editStudent(id){
+  const s=DB.students.find(s=>s.id===id);if(!s)return;
+  openModal('编辑学生','✏️',`<div class="form-row"><div class="form-group"><label class="form-label">姓名</label><input class="form-input" id="st_name" value="${s.name}"></div><div class="form-group"><label class="form-label">性别</label><select class="form-select" id="st_gender"><option value="男" ${s.gender==='男'?'selected':''}>男</option><option value="女" ${s.gender==='女'?'selected':''}>女</option></select></div></div><div class="form-row"><div class="form-group"><label class="form-label">编号</label><input class="form-input" id="st_classNo" value="${s.classNo}"></div><div class="form-group"><label class="form-label">学号</label><input class="form-input" id="st_studentNo" value="${s.studentNo}"></div></div><div class="form-group"><label class="form-label">出生</label><input class="form-input" id="st_birth" type="date" value="${s.birth}"></div><div class="form-row"><div class="form-group"><label class="form-label">语文</label><input class="form-input" id="st_chinese" type="number" step="0.5" value="${s.chinese}"></div><div class="form-group"><label class="form-label">数学</label><input class="form-input" id="st_math" type="number" step="0.5" value="${s.math}"></div></div><div class="form-row"><div class="form-group"><label class="form-label">英语</label><input class="form-input" id="st_english" type="number" step="0.5" value="${s.english}"></div><div class="form-group"><label class="form-label">科学</label><input class="form-input" id="st_science" type="number" step="0.5" value="${s.science}"></div></div><div class="form-row"><div class="form-group"><label class="form-label">社会</label><input class="form-input" id="st_society" type="number" step="0.5" value="${s.society}"></div><div class="form-group"><label class="form-label">校排名</label><input class="form-input" id="st_rank" type="number" value="${s.rank}"></div></div>`,`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveEditStudent(${id})">保存</button>`);
+}
+function saveEditStudent(id){
+  const s=DB.students.find(s=>s.id===id);if(!s)return;
+  s.name=val('st_name');s.gender=val('st_gender');s.classNo=val('st_classNo');s.studentNo=val('st_studentNo');s.birth=val('st_birth');s.chinese=num('st_chinese');s.math=num('st_math');s.english=num('st_english');s.science=num('st_science');s.society=num('st_society');s.rank=num('st_rank');s.total=s.chinese+s.math+s.english+s.science+s.society;
+  saveData();closeModal();render_roster();toast('已更新');
+}
+
+/* ===== COMMITTEE ===== */
+function render_committee(){
+  document.getElementById('page-committee').innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn btn-primary btn-sm" onclick="editCommittee()">✏️ 编辑</button></div>${DB.committee.map(g=>`<div class="committee-group"><div class="committee-group-head" style="background:${g.bg};color:${g.color}"><span style="font-size:16px">${g.icon}</span>${g.group}</div><div>${g.members.map(m=>`<div class="committee-item"><div class="committee-avatar" style="background:${g.bg};color:${g.color}">${m.name[0]}</div><div style="flex:1"><div class="committee-name">${m.name} · ${m.pos}</div><div class="committee-duty">${m.duty}</div></div></div>`).join('')}</div></div>`).join('')}`;
+}
+function editCommittee(){
+  let formHtml=DB.committee.map((g,gi)=>`<div style="margin-bottom:12px;padding:10px;background:${g.bg};border-radius:var(--radius-m)"><div style="font-weight:700;margin-bottom:6px;color:${g.color}">${g.icon} ${g.group}</div>${g.members.map((m,mi)=>`<div class="form-row" style="margin-bottom:6px"><input class="form-input" value="${m.pos}" data-gi="${gi}" data-mi="${mi}" data-k="pos" placeholder="职务"><input class="form-input" value="${m.name}" data-gi="${gi}" data-mi="${mi}" data-k="name" placeholder="姓名"></div><input class="form-input" value="${m.duty}" data-gi="${gi}" data-mi="${mi}" data-k="duty" placeholder="职责" style="margin-bottom:6px">`).join('')}<button class="btn btn-ghost btn-sm" onclick="DB.committee[${gi}].members.push({pos:'新职务',name:'待分配',duty:'职责'});saveData();editCommittee()">➕ 添加</button></div>`).join('');
+  openModal('编辑班委','👑',formHtml,`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveCommittee()">保存</button>`);
+}
+function saveCommittee(){document.querySelectorAll('[data-gi]').forEach(inp=>{const gi=parseInt(inp.dataset.gi),mi=parseInt(inp.dataset.mi),k=inp.dataset.k;DB.committee[gi].members[mi][k]=inp.value.trim()});saveData();closeModal();render_committee();toast('已保存')}
+
+/* ===== CONTACTS ===== */
+let contactSearch='';
+function render_contacts(){
+  const filtered=DB.students.filter(s=>!contactSearch||s.name.includes(contactSearch)||s.p1Name.includes(contactSearch)||s.p2Name.includes(contactSearch)||s.p1Phone.includes(contactSearch)||s.p2Phone.includes(contactSearch));
+  document.getElementById('page-contacts').innerHTML=`<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="搜索学生/家长/电话..." value="${contactSearch}" oninput="contactSearch=this.value;render_contacts()"></div>${filtered.map(s=>`<div class="contact-card"><div class="contact-card-head"><div class="contact-student">${s.name} <span style="font-size:11px;color:var(--text-3);font-weight:400">${s.classNo}号</span></div><button class="btn btn-ghost btn-sm" onclick="editContacts(${s.id})">编辑</button></div>${s.p1Name?`<div class="contact-parent"><div class="committee-avatar" style="width:26px;height:26px;font-size:10px;background:var(--accent-muted);color:var(--accent)">${s.p1Name[0]}</div><div class="contact-parent-info"><div class="contact-parent-name">${s.p1Name}（${s.p1Relation}）</div><div class="contact-parent-meta">${s.p1Work||'—'}</div></div><div class="contact-phone">${s.p1Phone||'—'}</div></div>`:''}${s.p2Name?`<div class="contact-parent"><div class="committee-avatar" style="width:26px;height:26px;font-size:10px;background:var(--blue-muted);color:var(--blue)">${s.p2Name[0]}</div><div class="contact-parent-info"><div class="contact-parent-name">${s.p2Name}（${s.p2Relation}）</div><div class="contact-parent-meta">${s.p2Work||'—'}</div></div><div class="contact-phone">${s.p2Phone||'—'}</div></div>`:''}${!s.p1Name&&!s.p2Name?'<div style="text-align:center;color:var(--text-3);font-size:11px;padding:6px">暂无家长信息</div>':''}</div>`).join('')}`;
+}
+function editContacts(id){
+  const s=DB.students.find(s=>s.id===id);if(!s)return;
+  openModal(`${s.name}·家长信息`,'📞',`<div style="font-weight:600;margin-bottom:8px;color:var(--accent);font-size:13px">监护人一</div><div class="form-row"><div class="form-group"><label class="form-label">姓名</label><input class="form-input" id="p1Name" value="${s.p1Name||''}"></div><div class="form-group"><label class="form-label">关系</label><input class="form-input" id="p1Relation" value="${s.p1Relation||''}"></div></div><div class="form-row"><div class="form-group"><label class="form-label">电话</label><input class="form-input" id="p1Phone" value="${s.p1Phone||''}"></div><div class="form-group"><label class="form-label">工作单位</label><input class="form-input" id="p1Work" value="${s.p1Work||''}"></div></div><div style="font-weight:600;margin:12px 0 8px;color:var(--blue);font-size:13px">监护人二</div><div class="form-row"><div class="form-group"><label class="form-label">姓名</label><input class="form-input" id="p2Name" value="${s.p2Name||''}"></div><div class="form-group"><label class="form-label">关系</label><input class="form-input" id="p2Relation" value="${s.p2Relation||''}"></div></div><div class="form-row"><div class="form-group"><label class="form-label">电话</label><input class="form-input" id="p2Phone" value="${s.p2Phone||''}"></div><div class="form-group"><label class="form-label">工作单位</label><input class="form-input" id="p2Work" value="${s.p2Work||''}"></div></div>`,`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveContacts(${id})">保存</button>`);
+}
+function saveContacts(id){const s=DB.students.find(s=>s.id===id);if(!s)return;s.p1Name=val('p1Name');s.p1Relation=val('p1Relation');s.p1Phone=val('p1Phone');s.p1Work=val('p1Work');s.p2Name=val('p2Name');s.p2Relation=val('p2Relation');s.p2Phone=val('p2Phone');s.p2Work=val('p2Work');saveData();closeModal();render_contacts();toast('已保存')}
+
+/* ===== TIMETABLE (按上传图片重新编辑) ===== */
+let ttWeek='single';
+function render_timetable(){
+  const table=DB.timetable[ttWeek];
+  let html=`<div class="tt-toolbar"><div class="week-toggle"><button class="${ttWeek==='single'?'active':''}" onclick="ttWeek='single';render_timetable()">单周</button><button class="${ttWeek==='double'?'active':''}" onclick="ttWeek='double';render_timetable()">双周</button></div><button class="btn btn-ghost btn-sm" onclick="copyTimetable()">复制到${ttWeek==='single'?'双':'单'}周</button></div>`;
+  html+=`<div class="tt-wrap"><div class="tt-grid"><div class="tt-cell head">节次</div>${DAYS.map(d=>`<div class="tt-cell head">${d}</div>`).join('')}`;
+  SLOTS.forEach((slot,si)=>{
+    html+=`<div class="tt-cell period">${slot}</div>`;
+    DAYS.forEach((day,di)=>{
+      const cell=table[di][si];
+      const info=SUBJECTS[cell.s]||{c:'#a89a8a',b:'#f5eedd'};
+      html+=`<div class="tt-cell" style="background:${info.b};color:${info.c}" onclick="editTimetableCell(${di},${si})"><div class="tt-subject">${cell.s}</div>${cell.t?`<div class="tt-teacher">${cell.t}</div>`:''}</div>`;
+    });
+  });
+  html+='</div></div>';
+  html+=`<div style="font-size:11px;color:var(--text-3);margin-top:8px;padding:10px;background:var(--yellow-muted);border-radius:var(--radius-m);line-height:1.8">📌 2025学年第一学期课表<br>班主任：谢心苒<br>点击任意课程格子可编辑科目</div>`;
+  document.getElementById('page-timetable').innerHTML=html;
+}
+function editTimetableCell(di,si){
+  const current=DB.timetable[ttWeek][di][si];
+  const subjList=Object.keys(SUBJECTS);
+  openModal(`${DAYS[di]}·${SLOTS[si].replace(/\n/g,' ')}`,'📅',`<div class="form-group"><label class="form-label">当前：${current.s}</label><select class="form-select" id="tt_subject">${subjList.map(s=>`<option value="${s}" ${s===current.s?'selected':''}>${s}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">教师</label><input class="form-input" id="tt_teacher" value="${current.t||''}"></div>`,`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveTimetableCell(${di},${si})">保存</button>`);
+}
+function saveTimetableCell(di,si){DB.timetable[ttWeek][di][si]={s:val('tt_subject'),t:val('tt_teacher')};saveData();closeModal();render_timetable();toast('已更新')}
+function copyTimetable(){const target=ttWeek==='single'?'double':'single';DB.timetable[target]=JSON.parse(JSON.stringify(DB.timetable[ttWeek]));saveData();toast(`已复制到${target==='single'?'单':'双'}周`)}
+function resetTimetable(){DB.timetable=JSON.parse(JSON.stringify(DEFAULT_TIMETABLE));saveData();render_timetable();toast('已恢复默认')}
+
+/* ===== INIT ===== */
+function init(){
+  loadData();
+  renderAll();
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+  // Prevent body scroll on iOS
+  document.querySelector('.pages').addEventListener('touchmove',function(){},{passive:true});
+}
+init();
+</script>
+
+</body>
+</html>
